@@ -1,0 +1,523 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\usepackage{booktabs}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Rt}{\widetilde{R}}
+\newcommand{\Qt}{\widetilde{Q}}
+\newcommand{\MM}[1]{\langle #1,#1,#1\rangle}
+\newcommand{\GHZ}{\langle 2\rangle}
+
+\title{The rate of conversion of W-tensors into matrix multiplication}
+\author{Dev Pratap Singh}
+\date{22 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a three-party tensor $T$, let $r(T)$ be the largest rate at which tensor powers of $T$
+degenerate asymptotically to square matrix multiplication tensors $\MM N$, measured as
+$\log_2 N$ per copy of $T$; in quantum-information language $1/r(T)$ is the asymptotic SLOCC
+cost of a triangle of EPR pairs in copies of $T$. For the W-tensor
+$W=e_{100}+e_{010}+e_{001}$ we observe that $W\otimes W$ has the block structure of the big
+Coppersmith--Winograd tensor $CW_2$, and apply the laser method to it. Using the recent
+determination $\omega=9/4$, this gives, over every field,
+\[
+  0.4271\ \le\ r(W)\ \le\ \tfrac49 .
+\]
+The lower bound $0.4261$ has a short proof from $W^{\otimes4}$; the bound $0.4271$ comes from Le Gall's
+recursive analysis of $W^{\otimes16}$, certified in interval arithmetic.
+The lower bound exceeds $\tfrac49h(\tfrac13)=0.4081$, the rate obtained by first converting $W$
+into unit tensors, so that route is not optimal. With only the last peer-reviewed bound
+$\omega<2.371339$, the same argument gives $r(W)\ge0.4142$, compared with $0.3872$ from the unit-tensor
+route. The upper bound $\tfrac49=\log_2\Rt(W)/\omega$ lies below the value $h(\tfrac13)/2\approx0.4591$
+that the quantum functionals can certify. The general bound behind the upper bound is formalised in
+Lean~4 with Mathlib; the laser-method bound is not formalised.
+\end{abstract}
+
+\noindent\textbf{Keywords.} asymptotic spectrum of tensors, matrix multiplication exponent,
+W-state, laser method, asymptotic subrank.\\
+\textbf{MSC 2020.} 15A69, 68Q17, 81P45.
+
+\section{Introduction}
+
+Strassen's theory of the asymptotic spectrum~\cite{Strassen1988} describes when large tensor
+powers of one tensor degenerate to large tensor powers of another. The central example is the
+matrix multiplication tensor: the exponent $\omega$ is defined by $\Rt(\MM N)=N^{\omega}$, where
+$\Rt$ is asymptotic rank. OpenAI has determined $\omega=9/4$ over every field: the upper bound was
+proved over $\mathbb C$ in~\cite{oai107} and extended to every field in~\cite{avz} (see
+also~\cite{dlsw}), and the matching lower bound is~\cite[Theorem~1.1]{oaiM}. We take these results
+as given; every statement below that uses $\omega=9/4$ holds over every field.
+
+A natural question is how efficiently a \emph{given} tensor converts into matrix multiplication.
+We measure this by
+\[
+  r(T)=\sup\Bigl\{\frac{\log_2 N}{n}\ :\ \MM N\lesssim T^{\otimes n}\Bigr\},
+\]
+the number of bits of matrix size obtained per copy of $T$ (Definition~\ref{def:rate}). Since
+$\MM 2$ is the triangle of three EPR pairs, $1/r(T)$ is the asymptotic SLOCC conversion rate
+$\omega(T,\mathrm{MaMu})$ in the notation of Vrana and Christandl~\cite{vc-w}; for the GHZ tensor
+$\GHZ$ it equals $\omega$~\cite{cds}. Up to normalisation, $r(T)$ is the Coppersmith--Winograd value
+of $T$ at $\tau=\omega/3$ (Remark~\ref{rem:value}).
+
+Our main example is the W-tensor
+\[
+  W=e_1\otimes e_0\otimes e_0+e_0\otimes e_1\otimes e_0+e_0\otimes e_0\otimes e_1,
+\]
+the structure tensor of multiplication in $k[x]/(x^2)$ and, in quantum information, the W-state. It
+has rank $3$ and border rank $2$, so it is a degeneration of $\GHZ$ but not a restriction of it, and
+its asymptotic subrank $2^{h(1/3)}$ is strictly smaller than $2$.
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}
+\item Over every field, $W\otimes W$ has the block structure of the big Coppersmith--Winograd tensor
+$CW_2$, block by block. Over every field of characteristic $\neq2$ containing $\sqrt{-1}$,
+$W\otimes W\cong CW_2$.
+\item Assuming $\omega=9/4$, over every field,
+\[
+  0.42710\ \le\ r(W)\ \le\ \tfrac49=0.44444\ldots .
+\]
+In particular $r(W)>\tfrac49h(\tfrac13)=\log_2\Qt(W)/\omega$: extracting unit tensors first is not optimal.
+\item Using only $\omega<2.371339$~\cite{adwxxz}, $r(W)\ge0.41429$.
+\end{enumerate}
+\end{theorem}
+
+The upper bound and the baseline lower bound $\tfrac49h(\tfrac13)$ come from the general inequality
+$\log_2\Qt(T)/\omega\le r(T)\le\log_2\Rt(T)/\omega$ (Proposition~\ref{prop:general}). Its upper half also
+follows from Corollary~4.9 of Do\u{g}an, Lysikov, Sakabe and Walter~\cite{dlsw}; we include a short
+direct proof. The improvement of the lower bound comes from part~1: Coppersmith and Winograd's
+analysis~\cite{cw90} of the square of their tensor, evaluated at $q=2$ and $\tau=\omega/3$, shows that
+$W^{\otimes4}$ converts into matrix multiplication strictly more efficiently than through unit tensors
+(Theorem~\ref{thm:laser}). Le Gall's recursion~\cite{legall} on $CW_2^{\otimes8}=W^{\otimes16}$ improves this to $0.42710$
+(Theorem~\ref{thm:legall}). Table~\ref{tab:compare} lists the bounds.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Bound on $r(W)$ & Value & Source \\ \midrule
+lower, elementary & $1/3=0.3333$ & $W^{\otimes 3}\ge\MM2$ (Remark~\ref{rem:base}) \\
+lower, unit-tensor route, $\omega<2.371339$ & $0.3872$ & Proposition~\ref{prop:general} with~\cite{adwxxz} \\
+lower, unit-tensor route, $\omega\le 9/4$ & $0.4081$ & Proposition~\ref{prop:general} with~\cite{oai107} \\
+lower, laser on $W^{\otimes4}$, $\omega<2.371339$ & $0.4127$ & Theorem~\ref{thm:laser} \\
+lower, laser on $W^{\otimes4}$, $\omega\le 9/4$ & $0.4261$ & Theorem~\ref{thm:laser} \\
+lower, Le Gall on $W^{\otimes16}$, $\omega<2.371339$ & $0.4142$ & Theorem~\ref{thm:legall} \\
+lower, Le Gall on $W^{\otimes16}$, $\omega\le 9/4$ & $\mathbf{0.4271}$ & Theorem~\ref{thm:legall} \\ \midrule
+upper, $\omega\ge2$ & $0.5$ & Proposition~\ref{prop:general} \\
+upper, quantum functionals & $0.4592$ & Remark~\ref{rem:base} with~\cite{cvz} \\
+upper, $\omega\ge 9/4$ & $\mathbf{0.4445}$ & Proposition~\ref{prop:general} with~\cite{oaiM} \\ \bottomrule
+\end{tabular}
+\caption{Bounds on $r(W)$, rounded outward to four decimals.}\label{tab:compare}
+\end{table}
+
+\paragraph{Related work.}
+Asymptotic SLOCC conversion between W-, GHZ- and EPR-type tensors was studied by Vrana and
+Christandl, who computed the W-to-GHZ rate~\cite{vc-entanglement} and studied conversions between
+GHZ shares~\cite{vc-w}, whose notation $\omega(T,\mathrm{MaMu})$ we follow; Chitambar, Duan and Shi~\cite{cds}
+identified the GHZ-to-EPR-triangle rate with $\omega$. The asymptotic subrank of $W$ comes from
+Strassen's theory of tight tensors~\cite{Strassen91}. The quantum functionals of Christandl, Vrana and
+Zuiddam~\cite{cvz} are universal spectral points, and their irreversibility
+$i(T)=\log\Rt(T)/\log\Qt(T)$~\cite{cvzirr} is the ratio of the two ends of the window in
+Proposition~\ref{prop:general}. We did not find bounds on $r(W)$ in the literature.
+
+\paragraph{Formalisation and code.}
+Proposition~\ref{prop:general} and its consequence for $W$ (Corollary~\ref{cor:W}) are checked in
+Lean~4 with Mathlib, with the spectral-theory inputs as explicit hypotheses (Section~\ref{sec:lean}).
+The isomorphism of Lemma~\ref{lem:iso}, the interval certificates of Theorem~\ref{thm:laser} and the
+reproduction of Coppersmith and Winograd's published bounds are scripts in the same repository.
+
+\paragraph{Outline.}
+Section~\ref{sec:prelim} collects conventions and Section~\ref{sec:general} proves the general bound.
+Section~\ref{sec:W} gives the baseline bounds for $W$ and Section~\ref{sec:laser} the laser-method
+bound. Section~\ref{sec:cw} records the analogous windows for the small Coppersmith--Winograd tensors,
+Section~\ref{sec:lean} describes the formalisation, and Section~\ref{sec:open} lists open problems.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\paragraph{Tensors.} We work with three-party tensors $T\in U\otimes V\otimes W$ over a field $k$.
+$S$ is a \emph{restriction} of $T$, written $S\le T$, if $S=(A\otimes B\otimes C)T$ for linear maps $A,B,C$.
+$S$ is a \emph{degeneration} of $T$, written $S\trianglelefteq T$, if
+$(A(\varepsilon)\otimes B(\varepsilon)\otimes C(\varepsilon))T=\varepsilon^dS+O(\varepsilon^{d+1})$ for maps
+depending polynomially on $\varepsilon$. $S$ is an \emph{asymptotic degeneration} of $T$, written
+$S\lesssim T$, if $S^{\otimes n}\trianglelefteq T^{\otimes(n+o(n))}$; this is equivalent to asymptotic restriction
+$S^{\otimes n}\le T^{\otimes(n+o(n))}$~\cite{Strassen1988}. We write $\langle m\rangle=\sum_{i=1}^m e_i\otimes e_i\otimes e_i$
+for the unit tensor and
+$\langle\ell,m,n\rangle=\sum_{i,j,k}e_{ij}\otimes e_{jk}\otimes e_{ki}$ for the matrix multiplication tensor, so
+$\langle1,1,q\rangle$ is an \emph{EPR pair of dimension $q$} between two of the parties. Rank, border rank and
+subrank are denoted $R$, $\underline R$ and $Q$, and
+\[
+  \Rt(T)=\lim_n R(T^{\otimes n})^{1/n},\qquad \Qt(T)=\lim_n Q(T^{\otimes n})^{1/n}
+\]
+are the asymptotic rank and subrank. Both satisfy $\Rt(T^{\otimes n})=\Rt(T)^n$ and $\Qt(T^{\otimes n})=\Qt(T)^n$, and both
+are monotone under $\lesssim$. The exponent $\omega$ satisfies $\Rt(\MM N)=N^\omega$.
+
+\paragraph{Supports.} The \emph{support} of $T$ in given bases is the set of index triples with nonzero
+coefficient. A support $\Phi\subseteq I\times J\times K$ is \emph{tight} if there are injective maps
+$a,b,c$ of $I,J,K$ into $\mathbb Z$ with $a(i)+b(j)+c(k)=0$ on $\Phi$. A \emph{block decomposition}
+is a partition of each of $I,J,K$; the \emph{blocks} are the restrictions of $T$ to products of parts.
+
+\paragraph{Entropy.} $H(P)=-\sum_iP_i\log_2P_i$ is the Shannon entropy of a probability vector and
+$h(p)=H(p,1-p)$ the binary entropy; $h(1/3)=\log_23-\tfrac23=0.9182958\ldots$.
+
+\paragraph{The asymptotic spectrum.} Strassen's spectral theorem~\cite{Strassen1988} provides a compact
+set $\Delta$ of functionals, the \emph{spectral points}, which are monotone under $\le$, multiplicative under
+$\otimes$, additive under $\oplus$ and normalised by $F(\langle m\rangle)=m$, such that $S\lesssim T$ if and only if
+$F(S)\le F(T)$ for every $F\in\Delta$. Consequently $\Rt(T)=\max_{F\in\Delta}F(T)$ and $\Qt(T)=\min_{F\in\Delta}F(T)$.
+
+\begin{definition}\label{def:rate}
+For a tensor $T$, the \emph{matrix multiplication rate} $r(T)$ is the supremum of $\log_2 N/n$ over all
+$n,N\ge1$ with $\MM N\lesssim T^{\otimes n}$.
+\end{definition}
+
+For $F\in\Delta$ let $c_F=\log_2F(\MM 2)$. Multiplicativity gives $\log F(\MM{NM})=\log F(\MM N)+\log F(\MM M)$,
+and monotonicity ($\MM M\le\MM N$ for $M\le N$) makes $N\mapsto\log F(\MM N)$ nondecreasing, so
+$F(\MM N)=N^{c_F}$ for every $N$. Hence $\MM N\lesssim T^{\otimes n}$ if and only if $c_F\log_2N\le n\log_2F(T)$ for all
+$F\in\Delta$, and
+\begin{equation}\label{eq:dual}
+  r(T)=\min_{F\in\Delta}\frac{\log_2F(T)}{c_F}.
+\end{equation}
+The minimum is attained because $\Delta$ is compact and $c_F\ge\log_2\Qt(\MM2)=2$; conversely, for every $\rho$
+below the minimum, $N=\lfloor2^{\rho n}\rfloor$ satisfies $F(\MM N)\le F(T)^n$ for all $F$.
+
+\begin{remark}\label{rem:value}
+Let $V_\tau(T)$ be the Coppersmith--Winograd value~\cite{cw90},
+\[
+  V_\tau(T)=\sup_n\ \sup\Bigl\{\Bigl(\sum_i(a_ib_ic_i)^{\tau}\Bigr)^{1/n}\ :\ \bigoplus_i\langle a_i,b_i,c_i\rangle\trianglelefteq T^{\otimes n}\Bigr\}.
+\] For $T$ invariant under permutation of the parties,
+$\log_2V_{\omega/3}(T)=\omega\,r(T)$. Indeed $\MM N$ contributes $N^\omega$; conversely, after cyclic
+symmetrisation a direct sum $\bigoplus_i\MM{s_i}$ satisfies $\bigoplus_i\MM{s_i}\gtrsim\MM N$ with
+$N^\omega=\sum_is_i^\omega$, because $\sum_is_i^{c_F}\ge(\sum_is_i^\omega)^{c_F/\omega}$ for every $F$, as $c_F\le\omega$. For the
+fractional symmetrised value of~\cite[Definition~4.3]{dlsw}, which allows an auxiliary factor, one has
+the inequality $\log_2V_{\omega/3}(T)\ge\omega\,r(T)$, and the upper bound of Proposition~\ref{prop:general} also
+follows from~\cite[Corollary~4.9]{dlsw}.
+\end{remark}
+
+\section{The general bound}\label{sec:general}
+
+\begin{proposition}\label{prop:general}
+For every tensor $T$ with $\Qt(T)>1$,
+\[
+  \frac{\log_2\Qt(T)}{\omega}\ \le\ r(T)\ \le\ \frac{\log_2\Rt(T)}{\omega}.
+\]
+\end{proposition}
+
+\begin{proof}
+\emph{Upper bound.} Suppose $\MM N\lesssim T^{\otimes n}$. By monotonicity of $\Rt$ and
+$\Rt(T^{\otimes n})=\Rt(T)^n$, $N^{\omega}=\Rt(\MM N)\le\Rt(T)^n$, so $\log_2 N/n\le\log_2\Rt(T)/\omega$.
+
+\emph{Lower bound.} Fix $n\ge1$ and let $m=\lfloor\Qt(T)^n\rfloor$, so $\langle m\rangle\lesssim T^{\otimes n}$. Let
+$N=\lfloor m^{1/\omega}\rfloor$. Then $\Rt(\MM N)=N^\omega\le m$, so $\MM N\lesssim\langle m\rangle$, and by transitivity
+$\MM N\lesssim T^{\otimes n}$. Using $\lfloor x\rfloor\ge x/2$ for $x\ge1$ twice,
+\[
+  \frac{\log_2 N}{n}\ \ge\ \frac{\frac1\omega(n\log_2\Qt(T)-1)-1}{n}
+  \ =\ \frac{\log_2\Qt(T)}{\omega}-\frac{1/\omega+1}{n},
+\]
+and letting $n\to\infty$ gives the claim.
+\end{proof}
+
+\begin{remark}
+The window can be strict. For $T=\MM M$ the upper bound $\log_2M$ is attained, while
+$\Qt(\MM M)=M^2$~\cite{Strassen1987} makes the lower bound $\tfrac2\omega\log_2M$. The ratio of the two ends
+of the window is the irreversibility $\log\Rt(T)/\log\Qt(T)$ of~\cite{cvzirr}.
+\end{remark}
+
+\section{Baseline bounds for the W-tensor}\label{sec:W}
+
+$W$ has rank $3$, border rank $2$ and flattening ranks $2$, so $\Rt(W)=2$. Its support is tight, and
+Strassen's theorem on tight tensors~\cite[Theorem~6.7]{Strassen91} gives $\Qt(W)=2^{h(1/3)}$ (see
+also~\cite[Section~4]{cvz}); every spectral point therefore satisfies $2^{h(1/3)}\le F(W)\le2$.
+
+\begin{corollary}\label{cor:W}
+Assuming $\omega=9/4$, $\ \tfrac49\,h(\tfrac13)\le r(W)\le\tfrac49$. Numerically $0.4081<r(W)\le\tfrac49<0.4445$.
+\end{corollary}
+
+\begin{remark}\label{rem:base}
+\begin{enumerate}
+\item Apply $e_0^*$ to the third factor of the first copy of $W^{\otimes3}$, to the first factor of the
+second copy and to the second factor of the third copy. Each copy becomes an EPR pair between the
+two remaining parties, so $W^{\otimes3}\ge\MM 2$ and $r(W)\ge1/3$ without any input on $\omega$.
+\item With only $\omega<2.371339$~\cite{adwxxz}, Proposition~\ref{prop:general} gives
+$r(W)\ge h(1/3)/2.371339=0.38724\ldots$, and with only $\omega\ge2$ it gives $r(W)\le1/2$.
+\item Every quantum functional $F^\theta$~\cite{cvz} satisfies $F^\theta(\MM N)=N^2$, and since $W$ is free,
+$\min_\theta\log_2F^\theta(W)=h(1/3)$, attained at uniform $\theta$. By~\eqref{eq:dual} this certifies
+the bound $r(W)\le h(1/3)/2=0.45914\ldots$. No spectral point with $c_F=2$ does better, since every $F$ has
+$F(W)\ge\Qt(W)$. This includes the Euclidean spectral points of~\cite{oaiE}, which give $\MM N$ the value
+$N^2$. The bound $\tfrac49$ uses a point with $c_F=9/4$, which exists by~\cite{oaiM}.
+\end{enumerate}
+\end{remark}
+
+\section{The laser-method bound}\label{sec:laser}
+
+The big Coppersmith--Winograd tensor is
+\[
+  CW_q=\sum_{i=1}^q(e_0\otimes e_i\otimes e_i+e_i\otimes e_0\otimes e_i+e_i\otimes e_i\otimes e_0)
+  +e_0\otimes e_0\otimes e_{q+1}+e_0\otimes e_{q+1}\otimes e_0+e_{q+1}\otimes e_0\otimes e_0 .
+\]
+Grouping each party's basis as $\{e_0\}$, $\{e_1,\dots,e_q\}$, $\{e_{q+1}\}$ (levels $0,1,2$) gives a block
+decomposition with level triples summing to $2$: three single terms, of levels $(0,0,2)$ and permutations,
+and three EPR pairs $\langle1,1,q\rangle$, of levels $(0,1,1)$ and permutations~\cite{cw90}.
+
+\begin{lemma}\label{lem:iso}
+Index the basis of each party of $W\otimes W$ by two bits and group it by Hamming weight $0,1,2$.
+\begin{enumerate}
+\item The blocks of $W\otimes W$ are, level by level, isomorphic to those of $CW_2$: the blocks of levels
+$(2,0,0)$, $(0,2,0)$, $(0,0,2)$ are single terms, and the blocks of levels $(0,1,1)$, $(1,0,1)$, $(1,1,0)$
+are EPR pairs of dimension $2$ between the two parties at level $1$.
+\item If $\operatorname{char}k\neq2$ and $k$ contains $i=\sqrt{-1}$, then $W\otimes W\cong CW_2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The terms of $W\otimes W$ are $e_{11}\otimes e_{00}\otimes e_{00}$ with its two permutations, and
+$e_{00}\otimes(e_{10}\otimes e_{01}+e_{01}\otimes e_{10})$ with its two cyclic permutations. In each of the
+latter, the two-party part is the bilinear form of the swap matrix on $\langle e_{01},e_{10}\rangle$, which has
+rank $2$, so it is an EPR pair after a change of basis in one party. This proves part~1.
+
+For part~2 define $\varphi$ on each party by $\varphi(e_{00})=\tfrac12e_0$, $\varphi(e_{11})=4e_3$,
+$\varphi(e_{01})=e_1+ie_2$ and $\varphi(e_{10})=e_1-ie_2$; it is invertible as $\operatorname{char}k\neq2$. Then
+$\varphi\otimes\varphi$ maps $e_{01}\otimes e_{10}+e_{10}\otimes e_{01}$ to $2(e_1\otimes e_1+e_2\otimes e_2)$, so each two-party
+block goes to $\tfrac12\cdot2\sum_{j=1}^2e_0\otimes e_j\otimes e_j$ (up to permutation), and each single term goes to
+$4\cdot\tfrac14\cdot e_3\otimes e_0\otimes e_0$ (up to permutation). Hence $(\varphi\otimes\varphi\otimes\varphi)(W\otimes W)=CW_2$. The script
+\texttt{iso\_check.py} verifies this identity in exact arithmetic over $\mathbb Q(i)$.
+\end{proof}
+
+The laser method only uses part~1, since its degenerations are zeroing-outs of whole blocks followed
+by isomorphisms of the surviving blocks, which can be chosen block by block. So the following holds over
+every field.
+
+\paragraph{The laser method.} We use it in the form of~\cite{cw90}; see~\cite{legall} for a modern statement.
+Let $T$ have a block decomposition whose block levels lie in a tight set $\Phi$ (here
+$\{(i,j,k):i+j+k=4\}$), let $\alpha$ be a probability distribution on $\Phi$ with marginals $P_1,P_2,P_3$, and let
+$v_s$ be lower bounds for $\log_2V_\tau$ of the blocks. Then
+\[
+  \log_2V_\tau(T)\ \ge\ \tfrac13\sum_{j=1}^3H(P_j)+\sum_{s\in\Phi}\alpha_sv_s-\Gamma(\alpha),
+\]
+where the penalty $\Gamma(\alpha)=\max_{\alpha'}H(\alpha')-H(\alpha)$ is taken over distributions $\alpha'$ on $\Phi$ with the
+same three marginals.
+
+\begin{theorem}\label{thm:laser}
+Let $\omega'\ge\omega$ and $\tau=\omega'/3$. Then $r(W)\ge\lambda(\omega')/(4\omega')$, where
+\[
+  \lambda(\omega')=\max\Bigl\{H(P)+6b\,v_{013}+3c\,v_{022}+3d\,v_{112}\Bigr\},
+\]
+the maximum is over $a,b,c,d\ge0$ with $3a+6b+3c+3d=1$, $P=(2a+2b+c,\ 2b+2d,\ 2c+d,\ 2b,\ a)$,
+$v_{013}=2\tau$, $v_{022}=\tau\log_26$ and $v_{112}=\tfrac23+\tau+\tfrac13\log_2(2^{3\tau}+2)$. In particular, over every
+field,
+\[
+  r(W)\ \ge\ 0.42612\quad\text{if }\omega\le9/4,\qquad r(W)\ \ge\ 0.41276\quad\text{if }\omega<2.371339.
+\]
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:iso}(1), $W^{\otimes4}=(W\otimes W)^{\otimes2}$ has, block by block, the structure of
+$CW_2^{\otimes2}$. Group its levels pairwise, so that each party's level lies in $\{0,\dots,4\}$ and level
+triples sum to $4$. Up to permutation of the parties the coarse blocks have types $(0,0,4)$,
+$(0,1,3)$, $(0,2,2)$ and $(1,1,2)$, with $3$, $6$, $3$ and $3$ blocks respectively. Following Coppersmith
+and Winograd's analysis of the square of their tensor~\cite{cw90} with $q=2$:
+\begin{itemize}
+\item $(0,0,4)$ is a single term, with $\log_2$-value $0$.
+\item $(0,1,3)$ is the union of the fine blocks $(0,1,1)\otimes(0,0,2)$ and $(0,0,2)\otimes(0,1,1)$ on disjoint index
+sets, an EPR pair $\langle1,1,2q\rangle$; $\log_2$-value $v_{013}=\tau\log_2(2q)$.
+\item $(0,2,2)$ is the union of three fine blocks of dimensions $q^2$, $1$, $1$, an EPR pair
+$\langle1,1,q^2+2\rangle$; $\log_2$-value $v_{022}=\tau\log_2(q^2+2)$.
+\item $(1,1,2)$ has four fine blocks, two isomorphic to $\langle1,1,q\rangle\otimes\langle1,q,1\rangle$ and two to
+$\langle1,1,q\rangle$; their marginals determine the distribution on them, and weight $x/2,x/2,(1-x)/2,(1-x)/2$ gives
+$\log_2$-value at least $\tfrac23+\tau\log_2q+\tfrac13\bigl[h(x)+(1-x)+3x\tau\log_2q\bigr]$, whose maximum over $x$
+is $v_{112}=\tfrac23+\tau\log_2q+\tfrac13\log_2(q^{3\tau}+2)$.
+\end{itemize}
+Give weight $a,b,c,d$ to each block of type $(0,0,4),(0,1,3),(0,2,2),(1,1,2)$ respectively; this distribution
+$\alpha$ is invariant under permutation of the parties, and each party's marginal on levels $0,\dots,4$ is $P$.
+The marginal $P$ determines $(a,b,c,d)$: $a=P_4$, $b=P_3/2$, $d=P_1/2-b$ and $c=(P_2-d)/2$. If $\alpha'$ is any
+distribution on the support with the same three marginals, its average $\bar\alpha$ over the six permutations of
+the parties is symmetric with the same marginals, so $\bar\alpha=\alpha$, and $H(\alpha')\le H(\bar\alpha)=H(\alpha)$ by
+concavity. Hence $\Gamma(\alpha)=0$, and the laser method gives $\log_2V_\tau(W^{\otimes4})\ge\lambda(\omega')$.
+
+Concretely, for every $n$ there is a degeneration (in fact a zeroing-out followed by block
+isomorphisms) of the cyclically symmetrised power $W^{\otimes12n}$ to a direct sum of $K$ copies of $\MM M$ with
+$\log_2K+\omega'\log_2M\ge3n\lambda(\omega')-o(n)$. Since $\omega'\ge\omega$, with $L=\lfloor K^{1/\omega'}\rfloor M$ we have
+\[
+  \langle K\rangle\otimes\MM M\ \gtrsim\ \MM L ,\qquad \log_2L\ \ge\ \frac{3n\lambda(\omega')}{\omega'}-o(n),
+\]
+and dividing by the $12n$ copies of $W$ gives $r(W)\ge\lambda(\omega')/(4\omega')$.
+
+For the numerical values take $(b,c,d)=(0.0506,\,0.0852,\,0.1386)$ and $a=(1-6b-3c-3d)/3>0$. Interval
+arithmetic at $40$ digits (\texttt{certify.py}) gives $\lambda(9/4)/9\ge0.426125$ and
+$\lambda(2.371339)/(4\cdot2.371339)\ge0.412764$.
+\end{proof}
+
+\begin{remark}\label{rem:laser}
+\begin{enumerate}
+\item The first-level analysis, on $W\otimes W$ alone with weight $b$ on each EPR block and $\tfrac13-b$ on each
+single term, gives $r(W)\ge\tfrac12\bigl(H(\tfrac23-b,2b,\tfrac13-b)/\omega+b\bigr)$, which is $0.42071$ at $\omega=9/4$ and
+$b=3/13$.
+\item The script \texttt{laser.py} implements the same formulas and reproduces Coppersmith and
+Winograd's bounds $\omega\le2.38719$ (first power) and $\omega\le2.375477$ (square) for $q=6$.
+\item The upper bound is not affected: $W\otimes W$ has border rank and flattening ranks $4$, so
+$r(W)=\tfrac12r(W\otimes W)\le\log_2\Rt(W\otimes W)/(2\omega)=\tfrac49$. If $r(W)=\tfrac49$, then the value of $W\otimes W$ at
+$\tau=\omega/3$ equals its asymptotic rank $4$.
+\end{enumerate}
+\end{remark}
+
+\paragraph{Higher powers.} Le Gall~\cite{legall} analyses $CW_q^{\otimes 2m}$ recursively from $CW_q^{\otimes m}$. Group the levels
+of $CW_q^{\otimes m}$ so that each party's level lies in $\{0,\dots,2m\}$ and level triples sum to $2m$. A block of
+type $(0,b,2m-b)$ is an EPR pair whose dimension $e_m(b)$ is the coefficient of $X^b$ in $(1+qX+X^2)^m$, so it has
+$\log_2$-value $\tau\log_2e_m(b)$. A block $t$ with all entries positive is, in $CW_q^{\otimes2m}=(CW_q^{\otimes m})^{\otimes2}$, the
+union of the products of blocks $s$ and $t-s$ of $CW_q^{\otimes m}$, and the laser method applied to this decomposition
+gives the lower bound
+\[
+  v_t\ \ge\ \tfrac13\sum_{j=1}^3H(P_j)+\sum_s\alpha_s\,(v_s+v_{t-s})-\bigl(H(\beta)-H(\alpha)\bigr)
+\]
+for any distribution $\alpha$ on the $s$, where $\beta$ is the maximum-entropy distribution with the same marginals as $\alpha$.
+At the top level the same inequality with all blocks of $CW_q^{\otimes m}$ gives $\log_2V_\tau(CW_q^{\otimes m})$. When $\beta$ is
+taken of product form $\beta_s\propto\prod_jf_j(s_j)$ with the marginals of $\alpha$, it is the maximum-entropy distribution
+and $H(\beta)-H(\alpha)=\sum_s\alpha_s\log_2(\alpha_s/\beta_s)$, so each penalty term can be evaluated exactly from the
+witness $(\alpha,f)$.
+
+\begin{theorem}\label{thm:legall}
+Over every field, $\log_2V_{3/4}(CW_2^{\otimes8})\ge15.375773$, and hence, if $\omega\le9/4$,
+\[
+  r(W)\ \ge\ \frac{15.375773}{16\cdot9/4}\ \ge\ 0.427104 .
+\]
+Using only $\omega<2.371339$, the same analysis at $\tau=2.371339/3$ gives
+$\log_2V_{\tau}(CW_2^{\otimes8})\ge15.718877$ and $r(W)\ge0.414293$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:iso}(1), $W^{\otimes16}$ has the block structure of $CW_2^{\otimes8}$, and the recursion above uses only this
+block structure. Apply it for $m=1,2,4,8$ with the rational witnesses $(\alpha,f)$ for every block, stored in
+\texttt{cw\_certificates.json}. The script \texttt{cw\_verify.py} checks that each witness is a probability distribution
+on the right support, that $\beta$ is of product form with the marginals of $\alpha$, and evaluates every value and penalty
+in $256$-bit ball arithmetic. It gives the two lower bounds on $\log_2V_\tau$. As in the proof of Theorem~\ref{thm:laser},
+$\log_2V_\tau(W^{\otimes16})\ge L$ gives $r(W)\ge L/(16\omega')$ for $\omega'=3\tau\ge\omega$.
+\end{proof}
+
+As a check of the implementation, the same script reproduces the bounds $\omega<2.3754770$ from $CW_6^{\otimes2}$,
+$\omega<2.3729269$ from $CW_5^{\otimes4}$ and $\omega<2.3728642$ from $CW_5^{\otimes8}$ listed in~\cite{legall}. At $m=2$ it
+agrees with the closed form for $v_{112}$ in Theorem~\ref{thm:laser}, and it gives $r(W)\ge0.427062$ from $W^{\otimes8}$.
+The gains shrink quickly with the level ($0.4261$, $0.42706$, $0.42710$), and we do not know whether the limit is $4/9$.
+
+\section{Small Coppersmith--Winograd tensors}\label{sec:cw}
+
+The same reasoning gives windows for $cw_q=\sum_{i=1}^q(e_0\otimes e_i\otimes e_i+e_i\otimes e_0\otimes e_i+e_i\otimes e_i\otimes e_0)$, $q\ge2$.
+
+\begin{proposition}\label{prop:cw}
+Assuming $\omega=9/4$, for every $q\ge2$,
+\[
+  \tfrac49\,h(\tfrac13)+\tfrac13\log_2q\ \le\ r(cw_q)\ \le\ \tfrac49\log_2(q+2).
+\]
+\end{proposition}
+
+\begin{proof}
+The upper bound is Proposition~\ref{prop:general} with $\Rt(cw_q)\le\underline R(cw_q)=q+2$~\cite{cw90}. For the lower
+bound, the laser-method analysis of~\cite{cw90} shows that $cw_q^{\otimes3n}$ degenerates to a direct sum of
+$(27/4)^{n-o(n)}$ copies of $\MM{q^n}$. As $\langle a\rangle\otimes\MM b\gtrsim\MM{\lfloor a^{1/\omega}\rfloor b}$, this gives
+$\MM N\lesssim cw_q^{\otimes3n}$ with $\log_2N=\tfrac n\omega\log_2\tfrac{27}4+n\log_2q-o(n)$. Divide by $3n$ and use
+$\tfrac13\log_2\tfrac{27}4=h(1/3)$.
+\end{proof}
+
+This beats the unit-tensor route, which gives $\tfrac49(h(\tfrac13)+\tfrac23\log_2q)$ since
+$\Qt(cw_q)=2^{h(1/3)}q^{2/3}$: the upper bound is the support-functional bound~\cite[eq.~(52)]{cvzirr}, and the
+lower bound follows from the degeneration above together with $\Qt(\MM M)=M^2$~\cite{Strassen1987}. Every
+flattening of $cw_q$ has rank $q+1$, so $\Rt(cw_q)\ge q+1$ and an upper bound through $\Rt$ cannot go below
+$\tfrac49\log_2(q+1)$. Table~\ref{tab:cw} lists the numbers.
+
+\begin{table}[!ht]
+\centering
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$q$ & unit-tensor route & laser lower bound & upper bound & limit of the $\Rt$ bound \\ \midrule
+2 & 0.7044 & 0.7414 & 0.8889 & 0.7044 \\
+3 & 0.8777 & 0.9364 & 1.0320 & 0.8888 \\
+4 & 1.0007 & 1.0747 & 1.1489 & 1.0319 \\
+8 & 1.2970 & 1.4081 & 1.4765 & 1.4088 \\ \bottomrule
+\end{tabular}
+\caption{Bounds on $r(cw_q)$ under $\omega=9/4$. Lower bounds and the last column are rounded down, upper bounds
+up.}\label{tab:cw}
+\end{table}
+
+\section{Formalisation}\label{sec:lean}
+
+The file \texttt{lean/TensorGeometry/WRate.lean} formalises Proposition~\ref{prop:general} and
+Corollary~\ref{cor:W}. Tensors are modelled abstractly as a monoid (tensor product as multiplication) with a
+transitive relation standing for asymptotic degeneration, together with functions $\Rt$, $\Qt$,
+$N\mapsto\MM N$ and $m\mapsto\langle m\rangle$. The spectral facts used in the proof of Proposition~\ref{prop:general}
+are fields of a structure: $\Rt(T^{\otimes n})=\Rt(T)^n$ and $\Qt(T^{\otimes n})=\Qt(T)^n$; $\MM N\lesssim X\Rightarrow N^\omega\le\Rt(X)$;
+$m\le\Qt(X)\Rightarrow\langle m\rangle\lesssim X$; and $N^\omega\le m\Rightarrow\MM N\lesssim\langle m\rangle$. From these the file proves
+Proposition~\ref{prop:general} for the supremum of Definition~\ref{def:rate} (\texttt{rate\_bounds}), and, given
+$\Rt(W)=2$, $\Qt(W)=2^{h(1/3)}$ and $\omega=9/4$, the inequalities $0.408<\tfrac49h(\tfrac13)\le r(W)\le\tfrac49$
+(\texttt{W\_bounds}); the numerical step uses $84/53<\log_23$, proved from $2^{84}<3^{53}$. Both theorems
+depend only on Lean's standard axioms (\texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}), with no \texttt{sorry} and no \texttt{native\_decide}, and the file checks against
+Mathlib for Lean v4.33.1 in about a minute. The laser method of Section~\ref{sec:laser} is not formalised.
+A formalisation of $\omega\le9/4$ itself is given in~\cite{dlsw}.
+
+\paragraph{Code availability.} The Lean project, the three scripts and the Le Gall verifier with its
+certificates are in the repository \url{https://github.com/DevSingh05/tensor-geometry}, tag \texttt{w-rate-v1}.
+
+\section{Open problems}\label{sec:open}
+\begin{enumerate}
+\item Narrow the window $0.4271\le r(W)\le\tfrac49$. In particular, is $r(W)=\tfrac49$, that is, does some
+spectral point with $c_F=9/4$ satisfy $F(W)<2$?
+\item Narrow the windows of Proposition~\ref{prop:cw}.
+\item Rectangular targets: the largest rate of conversion of $W$ into $\langle N^a,N^b,N^c\rangle$, using the
+rectangular exponents of~\cite{vwrect}.
+\end{enumerate}
+
+\paragraph{Acknowledgements.}
+I used AI tools (Claude and GPT-6.3 Astra) to help with computations and drafting.
+
+{\small\raggedright
+\begin{thebibliography}{99}
+\bibitem{adwxxz} J.~Alman, R.~Duan, V.~Vassilevska Williams, Y.~Xu, Z.~Xu, R.~Zhou,
+\emph{More asymmetry yields faster matrix multiplication}, Proc.\ SODA 2025, 2005--2039;
+arXiv:2404.16349.
+\bibitem{avz} A.~Amanov, M.~van den Berg, J.~Zuiddam, \emph{Multiplying matrices via polynomials:
+exposition and barriers}, arXiv:2610.30054, 2026.
+\bibitem{cds} E.~Chitambar, R.~Duan, Y.~Shi, \emph{Tripartite entanglement transformations and tensor
+rank}, Phys.\ Rev.\ Lett.\ 101 (2008), 140502; arXiv:0805.2977.
+\bibitem{cvz} M.~Christandl, P.~Vrana, J.~Zuiddam, \emph{Universal points in the asymptotic spectrum of
+tensors}, J.~Amer.\ Math.\ Soc.\ 36 (2023), 31--79; arXiv:1709.07851.
+\bibitem{cvzirr} M.~Christandl, P.~Vrana, J.~Zuiddam, \emph{Barriers for fast matrix multiplication from
+irreversibility}, Theory Comput.\ 17 (2021), no.~2, 1--32; arXiv:1812.06952.
+\bibitem{cw90} D.~Coppersmith, S.~Winograd, \emph{Matrix multiplication via arithmetic progressions},
+J.~Symbolic Comput.\ 9 (1990), 251--280.
+\bibitem{dlsw} M.~L.~Do\u{g}an, V.~Lysikov, K.~Sakabe, M.~Walter, \emph{Tensor value and the $9/4$ bound
+for matrix multiplication}, arXiv:2611.09716, 2026.
+\bibitem{legall} F.~Le~Gall, \emph{Powers of tensors and fast matrix multiplication}, Proc.\ ISSAC 2014,
+296--303; arXiv:1401.7714.
+\bibitem{oai107} OpenAI, \emph{An upper bound of $9/4$ for the matrix multiplication exponent}, OpenAI Math
+preprint, 2 October 2026,
+\url{https://github.com/openai/math/tree/main/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026}.
+\bibitem{oaiM} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, OpenAI Math preprint,
+24 November 2026,
+\url{https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}.
+\bibitem{oaiE} OpenAI, \emph{Euclidean geometry in the asymptotic spectrum of tensors}, OpenAI Math
+preprint, 24 November 2026,
+\url{https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026}.
+\bibitem{Strassen1987} V.~Strassen, \emph{Relative bilinear complexity and matrix multiplication},
+J.~Reine Angew.\ Math.\ 375/376 (1987), 406--443.
+\bibitem{Strassen1988} V.~Strassen, \emph{The asymptotic spectrum of tensors}, J.~Reine Angew.\ Math.\ 384
+(1988), 102--152.
+\bibitem{Strassen91} V.~Strassen, \emph{Degeneration and complexity of bilinear maps: some asymptotic
+spectra}, J.~Reine Angew.\ Math.\ 413 (1991), 127--180.
+\bibitem{vwrect} V.~Vassilevska Williams, \emph{The exponents for rectangular matrix multiplication are
+also tight}, preprint, 2026, \url{https://people.csail.mit.edu/virgi/rectangularmultopt.pdf}.
+\bibitem{vc-entanglement} P.~Vrana, M.~Christandl, \emph{Asymptotic entanglement transformation between W
+and GHZ states}, J.~Math.\ Phys.\ 56 (2015), 022204; arXiv:1310.3244.
+\bibitem{vc-w} P.~Vrana, M.~Christandl, \emph{Entanglement distillation from Greenberger--Horne--Zeilinger
+shares}, Comm.\ Math.\ Phys.\ 352 (2017), 621--627; arXiv:1603.03964.
+\end{thebibliography}
+}
+\end{document}

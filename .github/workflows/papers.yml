@@ -1,0 +1,43 @@
+name: papers
+on:
+  push:
+    paths: ['papers/**', '.github/workflows/papers.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        paper: [01-w-rate]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: papers/${{ matrix.paper }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.paper }}-pdf
+          path: papers/${{ matrix.paper }}/main.pdf
+  compute:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: check computations of 01-w-rate
+        working-directory: papers/01-w-rate/compute
+        run: |
+          pip install -q -r requirements.txt
+          python iso_check.py
+          python certify.py
+          python laser.py
+      - name: verify Le Gall certificates of 01-w-rate (W^16)
+        working-directory: papers/01-w-rate/compute/legall
+        run: |
+          pip install -q -r requirements.txt
+          python cw_verify.py | tee out.txt
+          grep -q '^2 2.25 full 8 15.375773663607393 0.427104823989094' out.txt
+          grep -q '^2 2.371339 full 8 15.718877100777704 0.414293282739670' out.txt
+          git diff --exit-code cw_results.csv
