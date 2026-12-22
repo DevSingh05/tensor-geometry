@@ -12,6 +12,7 @@ cites its tag.
 | # | Paper | Folder | Lean | Tag |
 |---|-------|--------|------|-----|
 | 1 | The rate of conversion of W-tensors into matrix multiplication | [`papers/01-w-rate`](papers/01-w-rate) | [`TensorGeometry/WRate.lean`](lean/TensorGeometry/WRate.lean) | `w-rate-v1` |
+| 2 | The matrix-multiplication spectrum of small tensors after ω = 9/4 | [`papers/02-small-tensor-spectrum`](papers/02-small-tensor-spectrum) | — | `spectrum-v1` |
 
 ## Checking
 
@@ -34,6 +35,12 @@ pip install -r requirements.txt
 python iso_check.py   # exact check of the W⊗W ≅ CW_2 isomorphism
 python certify.py     # interval-arithmetic certificate of the laser bounds
 python laser.py       # optimisation, and reproduction of Coppersmith–Winograd's bounds
+```
+
+Paper 2 (needs `python-flint==0.9.0` and `sympy==1.14.0`; runs from any directory):
+
+```sh
+python -I papers/02-small-tensor-spectrum/compute/verify.py
 ```
 
 ## Licence

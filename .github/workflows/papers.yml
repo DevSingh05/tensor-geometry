@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        paper: [01-w-rate]
+        paper: [01-w-rate, 02-small-tensor-spectrum]
     steps:
       - uses: actions/checkout@v4
       - uses: xu-cheng/latex-action@v3
@@ -41,3 +41,9 @@ jobs:
           grep -q '^2 2.25 full 8 15.375773663607393 0.427104823989094' out.txt
           grep -q '^2 2.371339 full 8 15.718877100777704 0.414293282739670' out.txt
           git diff --exit-code cw_results.csv
+      - name: check computations of 02-small-tensor-spectrum
+        working-directory: papers/02-small-tensor-spectrum/compute
+        run: |
+          pip install -q python-flint==0.9.0 sympy==1.14.0
+          python -I verify.py
+          git diff --exit-code .
