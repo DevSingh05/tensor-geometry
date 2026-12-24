@@ -39,9 +39,11 @@ determination $\omega=9/4$, this gives, over every field,
 \]
 The lower bound $0.4261$ has a short proof from $W^{\otimes4}$; the bound $0.4271$ comes from Le Gall's
 recursive analysis of $W^{\otimes16}$, certified in interval arithmetic.
+Over $\mathbb C$ a stronger lower bound, $r(W)\ge0.4426$, follows from a certified estimate in OpenAI's
+proof of $\omega<2.258$ (Section~\ref{sec:catalytic}).
 The lower bound exceeds $\tfrac49h(\tfrac13)=0.4081$, the rate obtained by first converting $W$
 into unit tensors, so that route is not optimal. With only the last peer-reviewed bound
-$\omega<2.371339$, the same argument gives $r(W)\ge0.4142$, compared with $0.3872$ from the unit-tensor
+$\omega<2.371339$, the laser-method argument gives $r(W)\ge0.4142$, compared with $0.3872$ from the unit-tensor
 route. The upper bound $\tfrac49=\log_2\Rt(W)/\omega$ lies below the value $h(\tfrac13)/2\approx0.4591$
 that the quantum functionals can certify. The general bound behind the upper bound is formalised in
 Lean~4 with Mathlib; the laser-method bound is not formalised.
@@ -59,7 +61,7 @@ matrix multiplication tensor: the exponent $\omega$ is defined by $\Rt(\MM N)=N^
 $\Rt$ is asymptotic rank. OpenAI has determined $\omega=9/4$ over every field: the upper bound was
 proved over $\mathbb C$ in~\cite{oai107} and extended to every field in~\cite{avz} (see
 also~\cite{dlsw}), and the matching lower bound is~\cite[Theorem~1.1]{oaiM}. We take these results
-as given; every statement below that uses $\omega=9/4$ holds over every field.
+as given; every statement below that uses $\omega=9/4$ holds over every field unless $\mathbb C$ is specified.
 
 A natural question is how efficiently a \emph{given} tensor converts into matrix multiplication.
 We measure this by
@@ -101,7 +103,10 @@ direct proof. The improvement of the lower bound comes from part~1: Coppersmith 
 analysis~\cite{cw90} of the square of their tensor, evaluated at $q=2$ and $\tau=\omega/3$, shows that
 $W^{\otimes4}$ converts into matrix multiplication strictly more efficiently than through unit tensors
 (Theorem~\ref{thm:laser}). Le Gall's recursion~\cite{legall} on $CW_2^{\otimes8}=W^{\otimes16}$ improves this to $0.42710$
-(Theorem~\ref{thm:legall}). Table~\ref{tab:compare} lists the bounds.
+(Theorem~\ref{thm:legall}). Over $\mathbb C$ the lower bound in part~2 is not the best available:
+OpenAI's proof of $\omega<2.258$~\cite{oai258} extracts matrix multiplication from powers of $W$ with the
+help of an auxiliary tensor, and its certified estimate implies $r(W)\ge0.4426$
+(Proposition~\ref{prop:catalytic}). Table~\ref{tab:compare} lists the bounds.
 
 \begin{table}[h]
 \centering
@@ -114,7 +119,8 @@ lower, unit-tensor route, $\omega\le 9/4$ & $0.4081$ & Proposition~\ref{prop:gen
 lower, laser on $W^{\otimes4}$, $\omega<2.371339$ & $0.4127$ & Theorem~\ref{thm:laser} \\
 lower, laser on $W^{\otimes4}$, $\omega\le 9/4$ & $0.4261$ & Theorem~\ref{thm:laser} \\
 lower, Le Gall on $W^{\otimes16}$, $\omega<2.371339$ & $0.4142$ & Theorem~\ref{thm:legall} \\
-lower, Le Gall on $W^{\otimes16}$, $\omega\le 9/4$ & $\mathbf{0.4271}$ & Theorem~\ref{thm:legall} \\ \midrule
+lower, Le Gall on $W^{\otimes16}$, $\omega\le 9/4$ & $0.4271$ & Theorem~\ref{thm:legall} \\
+lower, over $\mathbb C$, from~\cite{oai258}, $\omega\le 9/4$ & $\mathbf{0.4426}$ & Proposition~\ref{prop:catalytic} \\ \midrule
 upper, $\omega\ge2$ & $0.5$ & Proposition~\ref{prop:general} \\
 upper, quantum functionals & $0.4592$ & Remark~\ref{rem:base} with~\cite{cvz} \\
 upper, $\omega\ge 9/4$ & $\mathbf{0.4445}$ & Proposition~\ref{prop:general} with~\cite{oaiM} \\ \bottomrule
@@ -130,7 +136,9 @@ identified the GHZ-to-EPR-triangle rate with $\omega$. The asymptotic subrank of
 Strassen's theory of tight tensors~\cite{Strassen91}. The quantum functionals of Christandl, Vrana and
 Zuiddam~\cite{cvz} are universal spectral points, and their irreversibility
 $i(T)=\log\Rt(T)/\log\Qt(T)$~\cite{cvzirr} is the ratio of the two ends of the window in
-Proposition~\ref{prop:general}. We did not find bounds on $r(W)$ in the literature.
+Proposition~\ref{prop:general}. OpenAI's proof of $\omega<2.258$~\cite{oai258} uses $W$ as a seed tensor;
+it states no bound on $r(W)$, but one follows from it (Section~\ref{sec:catalytic}). Earlier versions of
+this paper did not cite~\cite{oai258}.
 
 \paragraph{Formalisation and code.}
 Proposition~\ref{prop:general} and its consequence for $W$ (Corollary~\ref{cor:W}) are checked in
@@ -142,6 +150,7 @@ reproduction of Coppersmith and Winograd's published bounds are scripts in the s
 Section~\ref{sec:prelim} collects conventions and Section~\ref{sec:general} proves the general bound.
 Section~\ref{sec:W} gives the baseline bounds for $W$ and Section~\ref{sec:laser} the laser-method
 bound. Section~\ref{sec:cw} records the analogous windows for the small Coppersmith--Winograd tensors,
+Section~\ref{sec:catalytic} derives the stronger bound over $\mathbb C$ from~\cite{oai258},
 Section~\ref{sec:lean} describes the formalisation, and Section~\ref{sec:open} lists open problems.
 
 \section{Preliminaries}\label{sec:prelim}
@@ -447,6 +456,59 @@ $q$ & unit-tensor route & laser lower bound & upper bound & limit of the $\Rt$ b
 up.}\label{tab:cw}
 \end{table}
 
+\section{A stronger lower bound over the complex numbers}\label{sec:catalytic}
+
+In this section the field is $\mathbb C$, and the statements of~\cite{oai258} are used as given.
+That paper considers the following constructions from $W$ (strong banked realizations, with no
+attached tensors): an integer $n$, a restriction $W_n$ of $W^{\otimes n}$ to its words of prescribed types, an
+auxiliary tensor $\mathcal A$ of border rank at most $R$, and a degeneration
+\begin{equation}\label{eq:realization}
+  W_n\otimes\mathcal A\ \trianglerighteq\ \bigoplus_{\lambda=1}^{L}\langle a,b,c\rangle
+\end{equation}
+to a direct sum of $L$ copies of one matrix multiplication tensor. With natural logarithms put
+$D=\tfrac1n\ln L$, $A=\tfrac1n\ln R$ and $M=\tfrac1n\ln(abc)$; the \emph{score} at $\gamma\ge1$ is
+$u_\gamma=\gamma(D-A)+M$. Let $\gamma_0=300000/225925=3/2.25925$ and
+\[
+  U_0=(\gamma_0-1)\ln3+2(2-\gamma_0)\ln\tfrac32+0.0152567903-22\cdot10^{-6}=0.9204885\ldots .
+\]
+Two results of~\cite{oai258} are used. The proposition ``Certified W seed'', evaluated at the uniform
+distribution, says that for every $\varepsilon>0$ there is a construction~\eqref{eq:realization} with
+$u_{\gamma_0}\ge U_0-\varepsilon$. The lemma ``Recompiling a fixed finite recipe'' says that for every
+construction and every $\varepsilon>0$ there is a construction whose score $u_{\gamma_0}$ is smaller by at
+most $\varepsilon$ and which has $D-A\ge-\varepsilon$.
+
+\begin{proposition}\label{prop:catalytic}
+Over $\mathbb C$, if $\omega\le2.25925$, in particular if $\omega=9/4$, then
+\[
+  r(W)\ \ge\ \frac{U_0}{3\ln2}\ >\ 0.4426 .
+\]
+\end{proposition}
+
+\begin{proof}
+Let $F\in\Delta$. Since $W_n\le W^{\otimes n}$ and $\mathcal A\trianglelefteq\langle R\rangle$,
+\eqref{eq:realization} gives $F(W)^nR\ge L\,F(\langle a,b,c\rangle)$. For a cyclic permutation $\sigma$ of the
+three parties, $T\mapsto F(\sigma T)$ is again a spectral point, and $\sigma W=W$. So the same inequality
+holds with $\langle b,c,a\rangle$ and with $\langle c,a,b\rangle$ in place of $\langle a,b,c\rangle$. The tensor product of
+the three is $\MM{abc}$, and $F(\MM{abc})=(abc)^{c_F}$, so multiplying the three inequalities gives
+\[
+  \ln F(W)\ \ge\ (D-A)+\tfrac{c_F}3M .
+\]
+Here $2\le c_F\le\omega$. By~\eqref{eq:dual},
+\[
+  r(W)\ln2=\min_{F\in\Delta}\frac{\ln F(W)}{c_F}\ \ge\ \min_{2\le c\le\omega}\Bigl(\frac{D-A}{c}+\frac M3\Bigr).
+\]
+Fix $\varepsilon>0$ and take a construction with $u_{\gamma_0}\ge U_0-2\varepsilon$ and $D-A\ge-\varepsilon$. For
+$2\le c\le\omega$ we have $(D-A)/c\ge(D-A)/\omega-\varepsilon/2$. Put $\gamma=3/\omega$. Then $\gamma_0\le\gamma\le\tfrac32$,
+because $2\le\omega\le2.25925$, and
+\[
+  \frac{D-A}{\omega}+\frac M3=\frac{u_\gamma}3=\frac{u_{\gamma_0}+(\gamma-\gamma_0)(D-A)}3\ \ge\ \frac{U_0-3\varepsilon}3 .
+\]
+Hence $r(W)\ln2\ge U_0/3-\tfrac32\varepsilon$ for every $\varepsilon>0$, and $U_0/(3\ln2)=0.44266\ldots$.
+\end{proof}
+
+The construction of~\cite{oai258} is carried out over $\mathbb C$, so Proposition~\ref{prop:catalytic} is stated
+there, while Theorems~\ref{thm:laser} and~\ref{thm:legall} hold over every field and use no auxiliary tensor.
+
 \section{Formalisation}\label{sec:lean}
 
 The file \texttt{lean/TensorGeometry/WRate.lean} formalises Proposition~\ref{prop:general} and
@@ -468,7 +530,8 @@ certificates are in the repository \url{https://github.com/DevSingh05/tensor-geo
 
 \section{Open problems}\label{sec:open}
 \begin{enumerate}
-\item Narrow the window $0.4271\le r(W)\le\tfrac49$. In particular, is $r(W)=\tfrac49$? By~\eqref{eq:dual} this
+\item Narrow the window $0.4271\le r(W)\le\tfrac49$, which over $\mathbb C$ is $0.4426\le r(W)\le\tfrac49$ by
+Proposition~\ref{prop:catalytic}. In particular, is $r(W)=\tfrac49$? By~\eqref{eq:dual} this
 holds if and only if every spectral point satisfies $\log_2F(W)\ge\tfrac49c_F$; a spectral point with $c_F=9/4$
 and $F(W)<2$ would instead give $r(W)<\tfrac49$.
 \item Narrow the windows of Proposition~\ref{prop:cw}.
@@ -501,6 +564,9 @@ for matrix multiplication}, arXiv:2611.09716, 2026.
 \bibitem{oai107} OpenAI, \emph{An upper bound of $9/4$ for the matrix multiplication exponent}, OpenAI Math
 preprint, 2 October 2026,
 \url{https://github.com/openai/math/tree/main/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026}.
+\bibitem{oai258} OpenAI, \emph{Complex matrix multiplication below $2.258$ and rectangular bounds}, OpenAI
+Math preprint, 24 September 2026,
+\url{https://github.com/openai/math/tree/main/preprints/Complex-Matrix-Multiplication-Below-2.258-and-Rectangular-Bounds-September-24-2026}.
 \bibitem{oaiM} OpenAI, \emph{The matrix multiplication exponent is nine fourths}, OpenAI Math preprint,
 24 November 2026,
 \url{https://github.com/openai/math/tree/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026}.
