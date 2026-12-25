@@ -1,0 +1,569 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=15pt,headsep=16pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{172E41}
+\definecolor{teal}{HTML}{006B63}
+\definecolor{rust}{HTML}{9E4624}
+\hypersetup{pdftitle={A sharp three-site inequality for Euclidean ball expansion and tensor capacities},
+  pdfauthor={Dev Pratap Singh},pdfdisplaydoctitle=true,
+  pdfkeywords={Euclidean balls, expansion constants, Helly's theorem, tensor capacities},
+  colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal}
+\makeatletter
+\def\ps@paper{\def\@oddhead{\vbox{\hbox to\textwidth{\small\color{ink}Dev Pratap Singh\hfil\itshape A sharp three-site inequality}\vskip4pt\hrule height .3pt}}
+  \let\@evenhead\@oddhead\def\@oddfoot{\hfil\small\thepage\hfil}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{paper}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sect}[1]{\par\refstepcounter{section}\addcontentsline{toc}{section}{\thesection\space #1}%
+{\noindent\large\color{ink}\bfseries \thesection\quad #1\par}\nobreak\smallskip}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\setlength{\emergencystretch}{1.7em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink} A sharp three-site inequality for Euclidean\\[3pt] ball expansion and tensor capacities\par}
+\vspace{9pt}
+{\large Dev Pratap Singh}\par
+{\small 25 December 2026}
+\end{center}
+\begin{abstract}
+Let $P$ be a set of $n\ge 4$ points in Euclidean space. Consider all
+families of pairwise intersecting closed balls with one ball centered at
+each point of $P$. Let $D(P)$ be the least uniform enlargement factor
+that guarantees a common point for every such family, and let $D_3(P)$
+be the maximum of $D(S)$ over three-point subsets $S$ of $P$. We prove
+\[
+ D(P)^2-1\le \frac{3(n-2)}{n}\bigl(D_3(P)^2-1\bigr).
+\]
+The constant is sharp. When $D(P)>1$, equality holds precisely for the vertex
+sets of regular simplices. We prove a stronger inequality in terms of the
+inradii and circumradii of the triangles spanned by $P$. The proof averages
+a three-point estimate over pairs of tangent balls. For spectral points
+with a Euclidean realization, the same argument identifies a budget that
+maximizes the ratio of general to graph tensor capacity.
+\end{abstract}
+{\small\noindent\textbf{2020 Mathematics Subject Classification.} Primary 52A40. Secondary 52A35, 15A69.\par
+\noindent\textbf{Keywords.} Euclidean balls, expansion constants, Helly's theorem, tensor capacities.\par}
+\medskip
+\sect{Introduction}
+\noindent Three unit disks centered at the vertices of an equilateral triangle
+of side two meet in pairs. As their radii increase, the first point common
+to all three is the centroid, at radius $2/\sqrt{3}$.
+For a larger family with unequal radii, how much can the worst triangle
+tell us about the enlargement needed by the whole family?
+
+Let $P=\{p_1,\ldots,p_n\}$ consist of $n\ge3$ distinct points in a Euclidean
+space. Write $d_{ij}=\|p_i-p_j\|$. A vector $r\in(0,\infty)^n$ is
+\emph{admissible} if $r_i+r_j\ge d_{ij}$ for every pair. For closed balls define
+\begin{equation}\label{def}
+ \lambda_P(r)=\min_z\max_i\frac{\|z-p_i\|}{r_i},\qquad
+ D(P)=\sup_{r\ {\rm admissible}}\lambda_P(r),\qquad
+ D_3(P)=\max_{|S|=3}D(S),
+\end{equation}
+where $S\subseteq P$ and $z$ ranges over the ambient space. In particular,
+$D(S)$ optimizes the radii on $S$ independently of those on $P$.
+
+\begin{theorem}[Three-site inequality]\label{main}
+Let $n\ge4$. Then
+\begin{equation}\label{outer}
+ \boxed{\quad D(P)^2-1\ \le\ \frac{3(n-2)}{n}\bigl(D_3(P)^2-1\bigr).\quad}
+\end{equation}
+If $D(P)>1$, equality holds if and only if $P$ is the vertex set of a regular simplex.
+\end{theorem}
+\noindent Call $D(P)^2-1$ the \emph{squared excess}. For four sites, some
+triangle accounts for at least two thirds of this excess. The fraction
+remains above one third for every finite $n$. For $n=3$ the comparison is
+an identity. For collinear centers, pairwise intersection of intervals
+gives $D(P)\le1$, and radii equal to half the diameter give equality.
+
+Section~\ref{capacity} interprets $D(P)$ as a ratio of tensor capacities.
+The weights on tangent pairs in the geometric proof determine an optimal
+allocation of the local dimensions.
+\newpage
+\sect{Comparison with classical expansion constants}
+\noindent The function $D(P)$ is the Euclidean instance of the fixed-center quantity $\rho$ of Joharinad and Jost~\cite[\S1]{JJ}. Taking the supremum also over the centers gives the expansion constant of the ambient space. In dimension $d$, Gr\"unbaum~\cite[Theorem 3]{Gr} gives the value $\sqrt{2d/(d+1)}$. The weighted Vietoris--Rips lemma of Bell et al.~\cite[Theorem 3.2]{Bell} gives the corresponding inclusion for complexes. For planar disks see also Biniaz et al.~\cite[Theorem 6]{BMS}.
+
+A classical comparison is recorded by Danzer, Gr\"unbaum and Klee~\cite[6.8, p.~135]{DGK}. For balls in $\R^d$ such that every $j$ meet, the sharp universal enlargement factor is
+\[
+ \left(\frac{dj}{(d+1)(j-1)}\right)^{1/2},\qquad 2\le j\le d+1 .
+\]
+For a comparison involving ordinary circumradii of sections, see Henk~\cite[Theorem 1]{Henk}. Take $d=\dim\operatorname{aff}P\ge2$. Orthogonal projection onto this affine space can only decrease the distances to the sites. For any admissible $r$, the balls of radii $D_3(P)r_i$ intersect three at a time. The classical result with $j=3$ therefore yields
+\begin{equation}\label{old}
+ D(P)^2 \le \frac{3d}{2(d+1)}D_3(P)^2
+ \le \frac{3(n-1)}{2n}D_3(P)^2 .
+\end{equation}
+Put $x=D_3(P)^2$. Subtracting the bound in \eqref{outer} from the last
+bound on $D(P)^2$ in \eqref{old} gives
+\[
+ \frac{3(n-1)}{2n}x-\left(1+\frac{3(n-2)}n(x-1)\right)
+ =\frac{(n-3)(4-3x)}{2n}.
+\]
+Each triple spans at most a plane, so $1\le x\le4/3$. The improvement over
+the bound in terms of $n$ is strict whenever $n\ge4$ and $x<4/3$.
+In particular, as $D_3(P)$ decreases to one, \eqref{outer} forces $D(P)$ to
+approach one as well.
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(336,146)(-34,-21)
+\small
+\color{black!16}
+\multiput(0,24)(0,24){4}{\line(1,0){256}}
+\color{ink}
+\put(0,0){\line(0,1){103}}
+\put(0,0){\line(1,0){266}}
+\multiput(0,0)(128,0){3}{\line(0,-1){3}}
+\put(-6,0){\makebox(0,0)[r]{$1$}}
+\put(-6,24){\makebox(0,0)[r]{$9/8$}}
+\put(-6,48){\makebox(0,0)[r]{$5/4$}}
+\put(-6,96){\makebox(0,0)[r]{$3/2$}}
+\put(0,-12){\makebox(0,0){$1$}}
+\put(128,-12){\makebox(0,0){$7/6$}}
+\put(256,-12){\makebox(0,0){$4/3$}}
+\put(275,0){\makebox(0,0)[l]{$D_3^2$}}
+\put(0,115){\makebox(0,0)[l]{Upper bound on $D^2$}}
+\color{rust}\linethickness{.95pt}
+\multiput(0,24)(8,2.25){32}{\qbezier(0,0)(2.5,.703125)(5,1.40625)}
+\put(15,66){\makebox(0,0)[l]{Classical bound}}
+\color{teal}\linethickness{1.4pt}
+\qbezier(0,0)(128,48)(256,96)
+\put(153,32){\makebox(0,0)[l]{Theorem~\ref{main}}}
+\color{ink}\put(256,96){\makebox(0,0){$\bullet$}}
+\end{picture}\par
+{\small\textbf{Figure 1.} Bounds for four centers. Both give $D^2=3/2$ for a regular tetrahedron.}
+\end{center}
+\noindent The order of optimization matters. The classical theorem tests the
+subfamilies with the radii of the original family. In \eqref{outer} each
+triple may choose the radii that require the greatest enlargement.
+Section~\ref{equal} shows what can go wrong if all radii must agree.
+\newpage
+\sect{What a triangle measures}
+\noindent On a noncollinear triple $S=\{i,j,k\}$ define $t_i=(d_{ij}+d_{ik}-d_{jk})/2$ and cyclically. These are the radii for which all three pairs touch. For any positive triple $v$ set
+\[
+ q(v)=\Big(\sum_a v_a\Big)\Big(\sum_a 1/v_a\Big),\qquad
+ \theta(S)=\frac{3}{q(t)},\qquad \Theta(P)=\max_{|S|=3}\theta(S).
+\]
+Set $\theta(S)=0$ for collinear triples. If $R_S$ and $\rho_S$ are the circumradius and inradius of the triangle, then
+\begin{equation}\label{heron}
+ q(t)=1+4R_S/\rho_S,\qquad \theta(S)=\frac{3\rho_S}{\rho_S+4R_S}.
+\end{equation}
+Indeed, $s=\sum t_i$ is the semiperimeter, the squared area is $s\prod t_i$ by Heron's formula, and the product of the three sides is $(q(t)-1)\prod t_i$. We shall prove the following refinement.
+\begin{theorem}\label{strong}
+For $n\ge4$,
+\begin{equation}\label{chain}
+ D(P)^2-1\le \frac{3(n-2)}n\,\Theta(P)
+ \le \frac{3(n-2)}n\bigl(D_3(P)^2-1\bigr).
+\end{equation}
+If $D(P)>1$, equality in the first inequality holds if and only if $P$
+is the vertex set of a regular simplex.
+\end{theorem}
+\lead{The exact three-point value}
+For a noncollinear triple $S$, the tangent radii $t$ maximize the required
+dilation. To see this, put $\lambda=\lambda_S(t)$. If an admissible vector
+reduces $t_i$ by $h>0$, it increases each of the other two radii by at
+least $h$. Move a common point of the balls of radii $\lambda t_j$ toward
+$p_i$ by $\lambda h$, stopping at $p_i$ if necessary. The new point satisfies
+all three constraints. If no radius decreases, the original point suffices.
+
+We compute the dilation of the tangent disks using Motavalli's Gram matrix argument~\cite[Three tangent disks]{Mot}. At the first common point $z$ the dilation exceeds one. All three constraints are active, since a single active distance could be decreased and two active gradients could balance only at the pair's tangency, where the factor is one. Put $y=\lambda_S(t)^2-1$. The vectors $(p_i-z)/t_i$ lie in the plane of the sites by projection. Their Gram matrix has diagonal $1+y$ and off-diagonal entries $-1+y(t_i/t_j+t_j/t_i)/2$. Expansion of its determinant gives
+\[
+ 0=-4\left[\left(1-\frac{y(q-3)}4\right)^2-\frac{y^2q}{4}\right],
+ \qquad q=q(t)\ge9 .
+\]
+At the least positive root $y_*=4/(q+2\sqrt q-3)$, every off-diagonal entry lies strictly between $\pm(1+y_*)$, since $t_i/t_j+t_j/t_i\le q-7$. Thus all order-two principal minors are positive and the matrix is positive semidefinite of rank two. Its Gram vectors, scaled by $t_i$, realize the same triangle around a common center. This proves
+\begin{equation}\label{exact}
+ D(S)^2-1=\frac4{q+2\sqrt q-3}\ge\frac3q,
+\end{equation}
+where the last inequality reduces to $(\sqrt q-3)^2\ge0$. The next argument also gives the lower bound directly.
+\newpage
+\sect{Extremal radii and their contacts}\label{radii}
+\noindent We eliminate the common point $z$ from \eqref{def}. The resulting
+weights first appear in a variance formula. After normalization, they give
+the distribution of a uniformly chosen endpoint of a random tangent pair.
+
+\begin{lemma}\label{variance}
+For any positive radii,
+\begin{equation}\label{dual}
+ \lambda_P(r)^2=\max_{w\ge0,\ w\ne0}
+ \frac{\sum_{i<j}w_iw_j d_{ij}^2}{(\sum_i w_i)(\sum_i w_i r_i^2)} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $\bar p=\sum_i w_i p_i/\sum_i w_i$. Expanding the squares gives
+\[
+ \sum_i w_i\|z-p_i\|^2
+ =\left(\sum_i w_i\right)\|z-\bar p\|^2
+ +\frac{\sum_{i<j}w_iw_jd_{ij}^2}{\sum_i w_i}.
+\]
+Choose $z$ attaining $\lambda_P(r)$, which exists by coercivity.
+The left side is at most $\lambda_P(r)^2\sum_i w_i r_i^2$.
+Dropping the first term on the right proves one direction of \eqref{dual}.
+
+At an optimal center, zero belongs to the convex hull of the active gradients $2(z-p_i)/r_i^2$ of the squared ratios. Otherwise strict separation gives a direction decreasing every active function, and continuity handles the finitely many inactive ones. Divide the convex coefficients by $r_i^2$ to obtain weights $w_i$. Then $z$ is their weighted mean and every positive weight is active. Both inequalities used above are equalities.
+\end{proof}
+
+Set $x_i=w_i r_i/\sum_j w_j r_j$. As the weights vary, $x$ ranges over the probability simplex. Define symmetric matrices on all pairs of indices by
+\[
+ C_{ij}=\frac{r_i^2+r_j^2}{2r_i r_j},\qquad
+ M_{ij}=\frac{d_{ij}^2-r_i^2-r_j^2}{2r_i r_j}.
+\]
+Here $M_{ii}=-1$ and $C_{ii}=1$. Admissibility gives $M_{ij}\le1$, with equality exactly at a \emph{contact}, a pair with $d_{ij}=r_i+r_j$. Expanding \eqref{dual} gives
+\begin{equation}\label{ray}
+ \lambda_P(r)^2-1=\max_{x\ge0,\ \sum x_i=1}\frac{x^\top M x}{x^\top C x}.
+\end{equation}
+For tangent radii on a triple, $x_i=1/3$ gives numerator $1/3$ and denominator $q(t)/9$. This proves the second inequality of \eqref{chain} without the exact formula.
+
+\lead{Attainment}
+Write $F=D(P)^2-1$ and $\theta=\Theta(P)$. We can assume the sites are noncollinear, so $F\ge D_3(P)^2-1\ge\theta>0$. Here radii on any subset can be extended by taking the remaining radii large. Cap each radius at the diameter of $P$, preserving admissibility without decreasing $\lambda_P$. A maximizing sequence has a convergent subsequence. If $r_i$ tends to zero, then $z=p_i$ gives $\lambda_P(r)\le\max_{j\ne i}d_{ij}/r_j\le1+o(1)$, since $r_j\ge d_{ij}-r_i$. This contradicts $F>0$. At positive radii \eqref{dual} is continuous by restricting $w$ to the compact probability simplex. Fix maximizing $r,w$ and the associated $x$.
+\newpage
+\sect{From contacts to triangles}
+\noindent Stationarity in the positive coordinates of $x$ in \eqref{ray} gives
+\begin{equation}\label{stationary}
+ (Mx)_i=F(Cx)_i\qquad(x_i>0).
+\end{equation}
+Indeed, varying two positive coordinates in opposite directions shows that the entries of $(M-FC)x$ on the support agree. Their $x$-weighted sum is zero.
+
+\begin{lemma}\label{contact}
+There is a probability distribution $\pi$ on the set $\mathcal E$ of contacts such that
+\begin{equation}\label{prob}
+ \sum_{j:\,\{i,j\}\in\mathcal E}\pi_{\{i,j\}}=2x_i\qquad(1\le i\le n).
+\end{equation}
+\end{lemma}
+\begin{proof}
+At fixed $w$, the optimal $r$ minimizes $\sum_i w_i r_i^2$ over the admissible vectors. Indeed, the numerator in \eqref{dual} is positive and any strict decrease in the denominator would raise the global maximum.
+
+Write $v_{\{i,j\}}=(e_i+e_j)/2$ for standard coordinate vectors $e_i$. If $x$ lay outside the convex hull of these vectors for the contacts, strict separation would give a vector $h$ with $x\cdot h<0$ and $h_i+h_j\ge0$ on every contact. We can set the separating level to zero by adding a constant to every coordinate of $h$, since all the vectors have sum one. For an empty contact set take $h=-\one$. Now $r+\eps h$ stays positive and admissible for small $\eps>0$, while the derivative of the objective is $2(\sum_i w_i r_i)x\cdot h<0$. This contradiction proves $x=\sum_{e\in\mathcal E}\pi_e v_e$ for a probability distribution $\pi$.
+\end{proof}
+
+\begin{lemma}\label{local}
+For any contact $\{i,j\}$ and any $k\notin\{i,j\}$,
+\begin{equation}\label{localbound}
+ u:=\frac{M_{ik}+M_{jk}}2
+ \ \le\ \frac{\theta}{3}\,q(r_i,r_j,r_k)
+ =\theta\left[1+\frac23(C_{ij}+C_{ik}+C_{jk})\right].
+\end{equation}
+\end{lemma}
+\begin{proof}
+It suffices to consider $u>0$. Since $M_{ij}=1$ and each entry is at most one, all three off-diagonal entries on the triple lie in $[-1,1]$. For distinct $a,b$ in the triple,
+\[
+ d_{ab}^2-(r_b+M_{ab}r_a)^2=r_a^2(1-M_{ab}^2)\ge0 .
+\]
+Hence $d_{ab}\ge r_b+M_{ab}r_a$. For any ordering $a,b,c$ of the three indices, apply this estimate twice and use $d_{bc}\le r_b+r_c$ to obtain
+\[
+ t_a=\tfrac12(d_{ab}+d_{ac}-d_{bc})
+ \ge \tfrac12(M_{ab}+M_{ac})r_a\ge u r_a .
+\]
+The last step holds because $M_{ij}$ is the largest of the three entries. In particular all $t_a$ are positive. Their sum is the semiperimeter, at most $\sum r_a$ on the triple. Thus $q(t)\le q(r_i,r_j,r_k)/u$. Now use $3/q(t)\le\theta$ and expand $q$.
+\end{proof}
+\newpage
+\sect{Averaging over tangent pairs}
+\noindent We now prove the first inequality in Theorem~\ref{strong}. Fix a contact $\{i,j\}$ of positive probability under $\pi$, and put
+\[
+ m=x_i+x_j,\qquad C_*=C_{ij},\qquad H=\tfrac12\big((Cx)_i+(Cx)_j\big).
+\]
+Both endpoints have positive weight by \eqref{prob}. Multiply \eqref{localbound} by $x_k$ and sum over $k\ne i,j$. On the left, the missing terms vanish because $M_{ii}+M_{ji}=M_{ij}+M_{jj}=0$. On the right, the missing terms of $\sum_k x_k(C_{ik}+C_{jk})$ sum to $m(1+C_*)$. Consequently \eqref{stationary} gives
+\begin{equation}\label{averaged}
+ FH\le\theta\left[\left(1+\frac{2C_*}{3}\right)(1-m)
+            +\frac23\big(2H-m(1+C_*)\big)\right].
+\end{equation}
+
+Suppose $F\ge3(1-2/n)\theta$. Dividing by $\theta>0$ and collecting the terms
+in $m$ gives
+\[
+ (5/2+2C_*)m \le 3/2+C_*-(5/2-9/n)H.
+\]
+With $K=5/2-9/n\ge1/4$, we can rewrite this as
+\begin{equation}\label{mass}
+ m\le\frac12-\frac{K H-1/4}{5/2+2C_*}.
+\end{equation}
+If the assumed bound on $F$ is strict, then \eqref{mass} is strict on every supported edge.
+
+\lead{Balancing the radii}
+In \eqref{averaged}, the term $C_*$ can be large when the two radii differ greatly. We control its contribution by estimating the quotient in \eqref{mass} before averaging. Set $s_i=\log r_i-\tau$, choosing $\tau$ so that
+\[
+ \sum_i x_i e^{s_i}=\sum_i x_i e^{-s_i}=b,\qquad
+ e^{2\tau}=\frac{\sum_i x_i r_i}{\sum_i x_i/r_i}.
+\]
+Thus $b=\sum_i x_i\cosh s_i\ge1$ and $\sum_i x_i\sinh s_i=0$. Since $C_{ij}=\cosh(s_i-s_j)$, we have $(Cx)_i=b\cosh s_i$. Put $c=\cosh((s_i-s_j)/2)\ge1$. The addition formulas yield
+\[
+ H=bc\cosh((s_i+s_j)/2)\ge bc,\qquad
+ 5/2+2C_*=1/2+4c^2\le(9/2)c^2 .
+\]
+As $Kbc-1/4\ge0$, including at $n=4$, we get
+\begin{equation}\label{normal}
+ \frac{KH-1/4}{5/2+2C_*}
+ \ge\frac{Kb/c-1/(4c^2)}{9/2}
+ \ge\frac{Kb/c-1/4}{9/2}.
+\end{equation}
+Expectations below are over the unordered edge drawn from $\pi$. By \eqref{prob},
+$\E m=2\sum_i x_i^2$ and $\E c\le\E[(\cosh s_i+\cosh s_j)/2]=b$. Hence $b\,\E(1/c)\ge1$ by Cauchy--Schwarz. Averaging \eqref{mass} and applying \eqref{normal} gives
+\begin{equation}\label{closing}
+ \frac2n\le2\sum_i x_i^2=\E m
+ \le\frac12-\frac{Kb\,\E(1/c)-1/4}{9/2}
+ \le\frac12-\frac{K-1/4}{9/2}=\frac2n .
+\end{equation}
+Strict inequality in \eqref{mass} is impossible. This proves the bound $F\le3(1-2/n)\theta$.
+\newpage
+\sect{Equality and the role of dimension}\label{dim}
+\lead{Equality for $n$ centers}
+Assume $F=3(1-2/n)\theta>0$. Equality throughout \eqref{closing} gives $x_i=1/n$. The last step of \eqref{normal} is strict for $c>1$, so $c=1$ on the support of $\pi$. Thus $b\,\E(1/c)=1$ implies $b=1$. Every $s_i$ vanishes since $\sum_i x_i\cosh s_i=1$ with all $x_i>0$. The radii are equal.
+
+For every supported edge, \eqref{averaged} is exact. Every third vertex has positive weight, so \eqref{localbound} is exact for each such triple. Its right side is positive. Equality in the proof of Lemma~\ref{local} requires $q(t)=q(r_i,r_j,r_k)/u$, hence $\sum t_a=\sum r_a$ on that triple. All three pairs touch, since their nonnegative slacks sum to zero. Every vertex belongs to a supported edge by \eqref{prob}. Thus every distance is twice the common radius and $P$ is a regular simplex.
+
+Conversely, \eqref{ray} gives $F\le1-2/n$ because $M_{ij}\le1$, $M_{ii}=-1$, $C_{ij}\ge1$ and $\sum x_i^2\ge1/n$. When all distances agree, radii of half the edge length and uniform $x$ attain the bound. Equilateral faces give $\Theta(P)=D_3(P)^2-1=1/3$. This completes the proofs of Theorems~\ref{main} and~\ref{strong}.
+
+\begin{corollary}\label{helly}
+Suppose $P$ has affine dimension $d\ge3$. Then
+\[
+ D(P)^2-1\le \frac{3(d-1)}{d+1}\Theta(P)
+ \le\frac{3(d-1)}{d+1}(D_3(P)^2-1).
+\]
+Equality between the outer quantities holds precisely when $P$ contains the vertices of a regular $d$-simplex.
+\end{corollary}
+\begin{proof}
+For $d\ge2$, Helly's theorem in the affine hull gives
+\begin{equation}\label{subset}
+ D(P)=\max_{S\subseteq P,\,|S|=d+1}D(S).
+\end{equation}
+At the dilation on the right, every $d+1$ balls of an admissible family have a common point. Projection places the intersection in the affine hull. For the reverse inequality, extend the radii on a subset by assigning sufficiently large radii to the other sites. For $d\ge3$, apply \eqref{chain} to a maximizing subset and use monotonicity of $\Theta$ and $D_3$. Equality forces that subset to be regular. Conversely a regular $d$-simplex attains the dimension bound $D^2\le2d/(d+1)$ by \eqref{subset} and has equilateral faces.
+\end{proof}
+
+\lead{The exceptional plane}
+For $d=2$, \eqref{subset} gives $D(P)=D_3(P)$, as in the planar Helly reduction for fixed radii in~\cite{Esp}. The sharp bound in terms of triangle shape is $D(P)^2-1\le(4/3)\Theta(P)$. Indeed, for each noncollinear triple the ratio of its excess to $\theta(S)$ is
+\[
+ \frac{4q}{3(q+2\sqrt q-3)}<\frac43 .
+\]
+Both the triangle excess and the triangle score are largest at the smallest $q$. The ratio tends to $4/3$ along triangles tending to three distinct collinear points. For any fixed number of sites one can take $(i,\eps i^2)$, $1\le i\le n$, and let $\eps\downarrow0$. Every triple then has $q\to\infty$.
+\newpage
+\sect{Why unequal radii matter}\label{equal}
+\noindent Suppose now that all balls have the same radius.
+Let $R_{\min}(S)$ be the radius of the smallest enclosing ball of $S$ and set
+\[
+ J(S)=\frac{2R_{\min}(S)}{\operatorname{diam}S},\qquad
+ J_3(P)=\max_{|S|=3}J(S).
+\]
+Each triple still chooses its own common radius. Even for four sites,
+no finite multiple of $J_3(P)^2-1$ bounds $J(P)^2-1$.
+
+\begin{proposition}\label{equalrad}
+The quotient $(J(P)^2-1)/(J_3(P)^2-1)$ is unbounded among nondegenerate tetrahedra with $J_3(P)>1$.
+\end{proposition}
+\begin{proof}
+For $0<h<1$ take the four points
+\[
+ A=(1,1,h),\quad B=(-1,-1,h),\quad
+ C=(1,-1,-h),\quad D=(-1,1,-h).
+\]
+The centroid is zero, and every squared norm equals $2+h^2$. The average squared distance to any $z$ is therefore $2+h^2+\|z\|^2$, so the origin is an optimal center. The squared diameter is $8$, attained by $AB$ and $CD$. Hence
+\[
+ J(P)^2-1=h^2/2 .
+\]
+All faces are congruent acute triangles with squared side lengths $8,4(1+h^2),4(1+h^2)$. Their enclosing circles are their circumcircles. The altitude to the longest side has length $\sqrt{2+4h^2}$, so the circumradius is $2(1+h^2)/\sqrt{2+4h^2}$. It follows that
+\[
+ J_3(P)^2-1=\frac{h^4}{1+2h^2},\qquad
+ \frac{J(P)^2-1}{J_3(P)^2-1}=\frac{1+2h^2}{2h^2}\longrightarrow\infty .
+\]
+\end{proof}
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(330,108)(-10,-10)
+\small\color{ink}\linethickness{.75pt}
+\qbezier(4,38)(30,56)(56,74)
+\qbezier(56,74)(96,66)(136,58)
+\qbezier(136,58)(113,32)(90,6)
+\qbezier(90,6)(47,22)(4,38)
+\color{teal}\linethickness{1.35pt}
+\qbezier(4,38)(70,48)(136,58)
+\color{rust}\linethickness{1pt}
+\multiput(56,74)(2,-4){17}{\qbezier(0,0)(.63,-1.26)(1.26,-2.52)}
+\color{ink}
+\put(4,38){\makebox(0,0){$\bullet$}}\put(-2,38){\makebox(0,0)[r]{$B$}}
+\put(136,58){\makebox(0,0){$\bullet$}}\put(142,58){\makebox(0,0)[l]{$A$}}
+\put(90,6){\makebox(0,0){$\bullet$}}\put(90,-3){\makebox(0,0){$C$}}
+\put(56,74){\makebox(0,0){$\bullet$}}\put(56,84){\makebox(0,0){$D$}}
+\linethickness{.75pt}
+\qbezier(197,13)(223,45)(249,77)
+\qbezier(249,77)(275,45)(301,13)
+\color{black!55}\linethickness{.5pt}
+\multiput(249,13)(0,4){16}{\line(0,1){2}}
+\put(249,19){\line(1,0){6}}\put(255,13){\line(0,1){6}}
+\color{teal}\linethickness{1.35pt}
+\put(197,13){\line(1,0){104}}
+\color{ink}
+\put(192,13){\makebox(0,0)[r]{$B$}}
+\put(306,13){\makebox(0,0)[l]{$A$}}
+\put(249,87){\makebox(0,0){$C$}}
+\put(249,1){\makebox(0,0){$2\sqrt{2}$}}
+\end{picture}\par
+{\small\textbf{Figure 2.} The two longest edges are opposite. Each face contains exactly one of them.}
+\end{center}
+\noindent As $h\downarrow0$, the excess of a face is of order $h^4$,
+whereas that of the tetrahedron is of order $h^2$. At $h=1/2$ the respective
+excesses are $1/24$ and $1/8$. The tetrahedron thus has three times the
+excess of a face, twice the four-site factor in Theorem~\ref{main}.
+\newpage
+\sect{Tensor capacities and a maximizing budget}\label{capacity}
+\noindent The contact distribution also determines an allocation of local
+dimensions. We first state the underlying optimization identity.
+
+For $a\in\R_{\ge0}^n$ set
+\begin{equation}\label{AB}
+ A_P(a)=\min_z \sum_i a_i\|p_i-z\|,\qquad
+ B_P(a)=\min_{\substack{v_i\ge0\\ v_i+v_j\ge d_{ij}}}\sum_i a_i v_i .
+\end{equation}
+The first optimization is the geometric median problem. The second is dual to maximizing $\sum_{i<j}y_{ij}d_{ij}$ over nonnegative edge weights with total incident weight at $i$ at most $a_i$. The minimum is unchanged if we take the infimum over strictly positive admissible radii, since we can add a common $\eps>0$ to each coordinate.
+
+\begin{proposition}\label{budget}
+For $n\ge 3$,
+\[
+ \sup_{a\ge0,\ B_P(a)>0} A_P(a)/B_P(a)=D(P).
+\]
+If $D(P)>1$, the probability vector $x$ of Lemma~\ref{contact} attains the supremum.
+\end{proposition}
+\begin{proof}
+At any admissible $r$, a common center at dilation $\lambda_P(r)$ gives $A_P(a)\le D(P)\,a\cdot r$. Taking the infimum gives the upper bound. Also $A_P(a)\ge B_P(a)$ by the triangle inequality. This settles $D(P)=1$.
+
+Otherwise choose the maximizing radii from Section~\ref{radii} and weights from the proof of Lemma~\ref{variance}. Write $z$ for the corresponding common point. For every positive $x_i$ we have $\|p_i-z\|=D(P)r_i>0$, and
+\[
+ \sum_{i:x_i>0}x_i\frac{z-p_i}{\|z-p_i\|}
+   =\frac{\sum_i w_i(z-p_i)}{D(P)\sum_i w_i r_i}=0 .
+\]
+By convexity, $z$ is a geometric median for $x$. Thus $A_P(x)=D(P)\,x\cdot r$. The edge weights $\pi_e/2$ have incident totals $x_i$ by \eqref{prob}. For every feasible $v$ in \eqref{AB},
+\[
+ x\cdot v=\frac12\sum_{\{i,j\}\in\mathcal E}\pi_{\{i,j\}}(v_i+v_j)
+ \ge\frac12\sum_{\{i,j\}\in\mathcal E}\pi_{\{i,j\}}d_{ij}=x\cdot r>0 .
+\]
+Hence $B_P(x)=x\cdot r$, as required.
+\end{proof}
+\lead{Application to tensor capacities}
+For a fixed spectral point, Zhou~\cite[Definition~3.22]{Zhou} defines
+format capacity by taking the supremum of the logarithmic spectral price
+divided by $N$ over $N\ge1$ and nonzero tensors of local dimensions at most
+$\lfloor 2^{Na_i}\rfloor$. Graph capacity restricts this supremum to graph
+tensors. For a Euclidean realization with sites $P$, Zhou's
+Theorems~3.15 and~3.23 identify these capacities with $A_P(a)$ and $B_P(a)$
+up to a common scale. Projection onto the convex hull of $P$ preserves the
+median minimum. The scale cancels in the ratio.
+
+Zhou's three-site test~\cite[Theorem~3.24]{Zhou} asks whether the two
+capacities agree at the indicator budget of every triple. Here we optimize
+the ratio over all budgets supported on each triple. Setting the other
+budgets to zero removes their terms from the median problem. It also
+removes those sites from the matching problem, since no edge incident to
+them can carry positive weight. Proposition~\ref{budget} therefore identifies
+the largest three-site ratio with $D_3(P)$ and the unrestricted ratio
+with $D(P)$. Inequality~\eqref{outer} compares the two.
+\newpage
+\appendix
+\sect{Numerical checks}\label{comp}
+\noindent The proofs are analytic. We report two numerical checks, one on
+configurations close to equality and one on independently generated data.
+The accompanying \texttt{verify.py} reads \texttt{trials.json} and reproduces
+the statistics in \texttt{results.txt}.
+
+\lead{Saved configurations}
+Two exploratory optimization runs covered $1{,}890$ and $2{,}000$ configurations. The saved data contain $211$ distinct sets of coordinates selected for small margins, together with trial radii and weights. The selection includes nearly degenerate and nearly regular configurations. We recomputed the pair distances from the saved coordinates with 60 decimal digits of working precision and rescaled the radii by
+\[
+ \max\left\{1,\max_{i<j}\frac{d_{ij}}{r_i+r_j}\right\}.
+\]
+For each record we evaluated the quotient in \eqref{dual} at the saved weights and subtracted one. The smallest difference between $3(n-2)\Theta(P)/n$ and this trial value was about $2.77\cdot10^{-7}$. Each feasible trial gives a lower bound on the excess in exact arithmetic. These numerical margins alone do not certify the upper bound.
+
+\lead{A separate search}
+For a fixed candidate dilation, the nonnegative radius vectors allowing a common point form a convex upward set by the triangle inequality. The feasible polyhedron for $B_P$ is the convex hull of its vertices plus the nonnegative orthant. A vertex with a zero radius works at dilation one by centering there. Each positive vertex is determined by $n$ independent tight pairs. We enumerate these systems and keep feasible solutions.
+
+For each such $r$ set $v=1+3(n-2)\Theta(P)/n$ and $L_{ij}=d_{ij}^2-v(r_i^2+r_j^2)$, including the diagonal. By \eqref{dual} a violation would give a positive maximum of $w^\top Lw$ on the probability simplex. On the support $I$ of a maximizer, the weights satisfy $L_{II}w_I=\alpha\one$ with $\alpha>0$. For invertible submatrices one can therefore test whether $L_{II}^{-1}\one$ is strictly positive. Supports of size one or two cannot violate the bound. The code stops on a singular solve.
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Sites & Saved trials & Fresh configurations & Feasible bases\\
+\midrule
+4 & 81 & 5,000 & 20,000\\
+5 & 70 & 3,000 & 33,000\\
+6 & 60 & 500 & 12,998\\
+\midrule
+Total & 211 & 8,500 & 65,998\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Each fresh batch of 100 contains 40 Gaussian samples scaled separately by site, 30 scaled by coordinate, 15 perturbed regular simplices and 15 unscaled Gaussian samples in $\R^{n-1}$. No violation appeared. The search uses double precision, so ill-conditioned systems and nearly tight inequalities remain subject to roundoff.
+\newpage
+\sect{A question for larger subsets}
+\noindent Write $D_k(P)=\max_{|S|=k}D(S)$. The regular simplex suggests asking whether
+\[
+ D(P)^2-1\ \le\ \frac{k(n-2)}{n(k-2)}\bigl(D_k(P)^2-1\bigr)
+ \qquad (3\le k\le n).
+\]
+Every $k$-vertex face of a regular simplex has squared excess $(k-2)/k$,
+so the coefficient would be sharp. Theorem~\ref{main} proves the case $k=3$.
+If $d=\dim\operatorname{aff}P$ and $k\ge d+1$, Helly's theorem gives
+$D_k(P)=D(P)$. The question remains for $3<k<d+1$. Applying
+Theorem~\ref{main} to each $k$-point subset bounds $D_k$ from above in
+terms of $D_3$. To deduce the proposed inequality from the three-site
+bound one would need a comparison in the opposite direction.
+
+\lead{Acknowledgments}
+The author used Astra for computations and drafting, and Codex
+for editing, typesetting and reproducing the numerical checks.
+
+\lead{Data and code}
+The numerical data and verification script are available in the
+\href{https://github.com/DevSingh05/tensor-geometry/tree/main/papers/04-three-site-inequality/compute}{companion repository}
+and accompany the source.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{5pt}
+\bibitem{Bell}
+G.~Bell, A.~Lawson, J.~Martin, J.~Rudzinski and C.~Smyth,
+\href{https://arxiv.org/abs/1709.00097}{Weighted persistent homology},
+\emph{Involve} \textbf{12} (2019), 823--837.
+\bibitem{BMS}
+A.~Biniaz, A.~Maheshwari and M.~Smid,
+\href{https://arxiv.org/abs/2405.20424}{Euclidean maximum matchings in the plane---local to global},
+\emph{Algorithmica} \textbf{87} (2025), 132--147.
+\bibitem{DGK}
+L.~Danzer, B.~Gr\"unbaum and V.~Klee,
+\href{https://faculty.washington.edu/moishe/branko/BG38\%20Helly\%27s\%20thm\%20\%26\%20relatives.pdf}{Helly's theorem and its relatives},
+in \emph{Convexity}, Proc. Sympos. Pure Math. \textbf{7}, American Mathematical Society, 1963, 101--180.
+\bibitem{Esp}
+J.~F.~Espinoza, R.~Hern\'andez-Amador, H.~A.~Hern\'andez and B.~Ramonetti-Valencia,
+\href{https://arxiv.org/abs/1809.08175}{A numerical approach for the filtered generalized \v Cech complex},
+\emph{Algorithms} \textbf{13} (2020), article 11.
+\bibitem{Gr}
+B.~Gr\"unbaum,
+\href{https://msp.org/pjm/1959/9-2/pjm-v9-n2-p12-s.pdf}{On some covering and intersection properties in Minkowski spaces},
+\emph{Pacific J. Math.} \textbf{9} (1959), 487--494.
+\bibitem{Henk}
+M.~Henk,
+\href{https://doi.org/10.1007/BF00147552}{A generalization of Jung's theorem},
+\emph{Geom. Dedicata} \textbf{42} (1992), 235--240.
+\bibitem{JJ}
+P.~Joharinad and J.~Jost,
+\href{https://arxiv.org/abs/1904.00222}{Topology and curvature of metric spaces},
+\emph{Adv. Math.} \textbf{356} (2019), article 106813.
+\bibitem{Mot}
+A.~R.~Motavalli,
+\href{https://github.com/alirezmota-zo/three-terminal-tensor-networks/blob/fab21d318343fb8f0b7cbe0f7cc12074fde34fc8/ThreeTerminalNetworks.tex#L299}{Exact capacity regions and sharp cut inflation for three-terminal tensor networks},
+preprint, 2026, lemma on three tangent disks.
+\bibitem{Zhou}
+H.~Zhou,
+\href{https://arxiv.org/abs/2611.38525v3}{Asymptotic spectral geometry and the complexity of tensors},
+arXiv:2611.38525v3, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

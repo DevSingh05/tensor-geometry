@@ -1,0 +1,6 @@
+NumPy 2.3.5 SciPy 1.17.0 mpmath 1.3.0
+Saved trials by number of sites: [(4, 81), (5, 70), (6, 60)]
+Minimum margin over trial quotients: 2.77484000783e-7
+4 sites, 5000 configurations, 20000 feasible bases, no violation
+5 sites, 3000 configurations, 33000 feasible bases, no violation
+6 sites, 500 configurations, 12998 feasible bases, no violation

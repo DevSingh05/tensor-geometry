@@ -1,18 +1,17 @@
 # tensor-geometry
 
-Results on the asymptotic spectrum of tensors and matrix multiplication, building on the
+Research on Euclidean geometry, tensor capacities and matrix multiplication. The rate papers use the
 recent determination of the matrix multiplication exponent ω = 9/4
 ([openai/math](https://github.com/openai/math)).
 
-Each paper has its own folder under `papers/`, with the LaTeX source, the PDF and the
-scripts behind every number in it. Lean proofs live in one Lean project under `lean/`, so
-later papers can reuse earlier ones. Each posted version of a paper is tagged; the paper
-cites its tag.
+Each folder under `papers/` contains a PDF, its LaTeX source and the accompanying
+computations. Lean proofs share a single project under `lean/`.
 
-| # | Paper | Folder | Lean | Tag |
+| # | Paper | Folder | Lean | Version |
 |---|-------|--------|------|-----|
 | 1 | The rate of conversion of W-tensors into matrix multiplication | [`papers/01-w-rate`](papers/01-w-rate) | [`TensorGeometry/WRate.lean`](lean/TensorGeometry/WRate.lean) | `w-rate-v1` |
 | 2 | The matrix-multiplication spectrum of small tensors after ω = 9/4 | [`papers/02-small-tensor-spectrum`](papers/02-small-tensor-spectrum) | — | `spectrum-v1` |
+| 4 | [A sharp three-site inequality for Euclidean ball expansion and tensor capacities](papers/04-three-site-inequality/three-site-inequality.pdf) | [`papers/04-three-site-inequality`](papers/04-three-site-inequality) | — | 25 Dec 2026 |
 
 ## Checking
 
@@ -42,6 +41,8 @@ Paper 2 (needs `python-flint==0.9.0` and `sympy==1.14.0`; runs from any director
 ```sh
 python -I papers/02-small-tensor-spectrum/compute/verify.py
 ```
+
+Paper 4 has [instructions for building the paper and reproducing the numerical checks](papers/04-three-site-inequality/README.md). Its proofs are analytic.
 
 ## Licence
 
